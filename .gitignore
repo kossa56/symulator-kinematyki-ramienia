@@ -1,0 +1,6 @@
+# artefakty budowania i narzędzi
+tests/test_core.exe
+tests/_tmp*
+.venv/
+__pycache__/
+*.log
