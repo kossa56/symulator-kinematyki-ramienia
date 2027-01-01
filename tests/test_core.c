@@ -112,6 +112,7 @@ static void test_rtb(const char *path) {
 }
 
 static char g_files[512][260];
+static int g_vendor; /* są modele Kawasaki i MELFA (nie ma ich w publicznym repozytorium) */
 static int g_nfiles, g_shard, g_shards = 1; /* biblioteka dzielona między procesy */
 
 static void test_library(void) {
@@ -242,6 +243,7 @@ static void test_profiles(void) {
 static void test_program(void) {
     Robot *r = (Robot *)malloc(sizeof(Robot));
     char err[200];
+    if (!g_vendor) { printf("  POMINIĘTO: brak modelu RS007N-AC01\n"); free(r); return; }
     if (!robot_load("models/kawasaki/RS007N-AC01.robot", r, err, sizeof err)) { printf("%s\n", err); g_fail++; free(r); return; }
     TeachPoint pts[2];
     memset(pts, 0, sizeof pts);
@@ -382,6 +384,7 @@ static void test_language(void) {
     printf("== język: wyrażenia, IF/WHILE/FOR, podprogramy, sygnały, łuki\n");
     Robot *r = (Robot *)malloc(sizeof(Robot));
     char err[200];
+    if (!g_vendor) { printf("  POMINIĘTO: brak modelu RS007N-AC01\n"); free(r); return; }
     if (!robot_load("models/kawasaki/RS007N-AC01.robot", r, err, sizeof err)) { CHECK(0, "%s", err); free(r); return; }
     ProgResult *p = run_src(r, "a = 2 + 3 * 4\nPRINT a\nPRINT (a - 4) / 2 MOD 3\nPRINT -2 * -3\nPRINT ABS(-1.5) + SIN(30)\nPRINT 1 < 2 AND NOT 3 = 4\n"
                                "PRINT SIG(1002) + 10 * M_IN(1)\n", NULL, 0);
@@ -545,6 +548,7 @@ static void test_collision(void) {
     for (int i = 0; i < 9; i++) {
         char path[128], err[200], src[2048];
         static Robot r;
+        if (!g_vendor && (!strncmp(nm[i], "kawasaki/", 9) || !strncmp(nm[i], "mitsubishi/", 11))) { printf("  demo %-22s POMINIĘTO: brak modelu\n", nm[i]); continue; }
         snprintf(path, sizeof path, "models/%s.robot", nm[i]);
         if (!robot_load(path, &r, err, sizeof err)) { CHECK(0, "%s", err); continue; }
         MotionLimits lim = default_limits();
@@ -652,7 +656,8 @@ int main(int argc, char **argv) {
     test_rtb("tests/fixtures/rtb_models.txt");
     printf("== biblioteka modeli (models/)\n");
     g_nfiles = plat_list_files("models", ".robot", g_files, 512);
-    CHECK(g_nfiles >= 200, "liczba modeli %d", g_nfiles);
+    for (int i = 0; i < g_nfiles; i++) if (strstr(g_files[i], "RS007N-AC01")) g_vendor = 1;
+    CHECK(g_nfiles >= (g_vendor ? 200 : 15), "liczba modeli %d", g_nfiles);
     test_library();
     printf("== profile ruchu\n");
     test_profiles();

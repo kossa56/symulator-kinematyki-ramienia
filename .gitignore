@@ -4,3 +4,7 @@ tests/_tmp*
 .venv/
 __pycache__/
 *.log
+
+# modele z programów producentów (licencje) – import: tools/import_vendor_models.py
+models/kawasaki/
+models/mitsubishi/

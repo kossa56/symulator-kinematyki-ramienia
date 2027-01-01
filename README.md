@@ -93,6 +93,11 @@ To samo co w pierwszym przykładzie, w MELFA BASIC: `OVRD 60`, `MOV P1, -40`, `M
 
 ## Modele robotów (`models/`)
 
+> **W publicznym repozytorium nie ma modeli Kawasaki i Mitsubishi MELFA** (199 plików), bo ich dane i siatki należą do producentów.
+> Jest 15 pozostałych modeli i to wystarcza do pracy z programem. Mając własną instalację K-ROSET lub RT ToolBox2,
+> modele można zaimportować skryptem opisanym niżej. Testy, które ich wymagają, są bez nich pomijane.
+> Opis w PDF i zrzuty ekranu pokazują wersję z kompletem 214 modeli.
+
 Każdy robot to osobny plik tekstowy `.robot` (format opisany w `src/modelio.h`). Model można edytować w
 programie i zapisać albo poprawić w edytorze tekstu.
 
